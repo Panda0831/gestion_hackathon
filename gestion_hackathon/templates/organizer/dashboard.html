@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Espace organisation{% endblock %}
+
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Bonjour {{ user.first_name|default:user.username }}</h1>
+    <p>Pilotez les hackathons, les équipes et la logistique depuis un seul tableau de bord.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'hackathon_create' %}">Nouvel événement</a>
+</div>
+
+<div class="grid grid--4 mb-2">
+  <div class="stat stat--brand">
+    <div class="stat__label">Événements</div>
+    <div class="stat__value">{{ nb_hackathons }}</div>
+    <div class="stat__hint">créés sur la plateforme</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Participants</div>
+    <div class="stat__value">{{ nb_participants }}</div>
+    <div class="stat__hint">inscrits toutes éditions</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Équipes</div>
+    <div class="stat__value">{{ nb_equipes }}</div>
+    <div class="stat__hint">constituées</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Autorisations en attente</div>
+    <div class="stat__value">{{ nb_auth_pending }}</div>
+    <div class="stat__hint">documents parentaux à recevoir</div>
+  </div>
+</div>
+
+<div class="grid grid--sidebar">
+  <div class="stack">
+    <section class="card">
+      <div class="card__title"><span class="icon">{% icon "folder" %}</span><h2>Mes événements</h2></div>
+      {% if hackathons %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Événement</th><th>Statut</th><th>Équipes</th><th>Participants</th><th>Budget</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for h in hackathons %}
+                <tr>
+                  <td>
+                    <strong>{{ h.titre }}</strong><br>
+                    <small>{{ h.date_debut|date:"d b Y" }}, {{ h.lieu }}</small>
+                  </td>
+                  <td><span class="status status--{{ h.statut }}">{{ h.get_statut_display }}</span></td>
+                  <td class="num">{{ h.nb_equipes }}</td>
+                  <td class="num">{{ h.nb_participants }} / {{ h.capacite_max }}</td>
+                  <td class="num">{{ h.budget_total_estime }} Ar</td>
+                  <td>
+                    <div class="row">
+                      <a class="btn btn--primary btn--sm" href="{% url 'hackathon_manage' h.pk %}">Gérer</a>
+                      <a class="btn btn--ghost btn--sm" href="{% url 'hackathon_edit' h.pk %}">Modifier</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty__icon">{% icon "calendar-days" %}</div>
+          <h3>Aucun événement créé</h3>
+          <p>Commencez par créer votre premier hackathon interne.</p>
+          <a class="btn btn--primary" href="{% url 'hackathon_create' %}">Créer un événement</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card__title"><span class="icon icon--amber">{% icon "clock" %}</span><h2>Inscriptions à valider</h2></div>
+      {% if pending_teams %}
+        <div class="list">
+          {% for equipe in pending_teams %}
+            <div class="list-item list-item--top">
+              <div>
+                <h4>{{ equipe.nom }}<span class="muted">, {{ equipe.membres.count }} membre{{ equipe.membres.count|pluralize }}</span></h4>
+                <p>{{ equipe.hackathon.titre }}, chef : {{ equipe.chef_equipe.full_name }}</p>
+                <p>Code : <code>{{ equipe.code_invitation }}</code>, {{ equipe.date_inscription|date:"d b Y, H:i" }}</p>
+              </div>
+              <div class="row">
+                <form method="post" action="{% url 'team_validate' equipe.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="valider">
+                  <button class="btn btn--teal btn--sm" type="submit">Valider</button>
+                </form>
+                <form method="post" action="{% url 'team_validate' equipe.pk %}" data-confirm="Refuser cette inscription ?">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="refuser">
+                  <button class="btn btn--danger btn--sm" type="submit">Refuser</button>
+                </form>
+                <a class="btn btn--subtle btn--sm" href="{% url 'hackathon_manage' equipe.hackathon_id %}#equipes">Détails</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted mb-0">Aucune équipe en attente. Tout est à jour {% icon "check-circle" %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card card--soft">
+      <div class="card__title"><span class="icon icon--teal">{% icon "bar-chart" %}</span><h3>Budget global estimé</h3></div>
+      <div class="stat__value">{{ budget_total }} <span class="unit">Ar</span></div>
+      <p class="muted mt-1 mb-0">Somme des budgets logistique et restauration de tous les événements.</p>
+    </section>
+
+    <section class="card">
+      <h3>Raccourcis</h3>
+      <div class="stack stack--sm mt-2">
+        <a class="btn btn--ghost btn--block" href="{% url 'hackathon_create' %}">Créer un hackathon</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'notifications' %}">Mes notifications</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'hackathon_list' %}">Vue publique</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>À retenir</h3>
+      <p class="muted text-sm mb-0">
+        La liste des participants est mise à jour en temps réel : le budget repas et les
+        quantités sont recalculés automatiquement, sans attendre la liste définitive.
+      </p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

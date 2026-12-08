@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+{% with featured=hackathons.0 %}
+<section class="hero">
+  <div class="hero__copy">
+    <p class="hero__context">ESMIA Innovation, parcours SIO</p>
+    <h1>Le hackathon commence bien avant le premier jour.</h1>
+    <p class="hero__lead">
+      Publiez l'événement, constituez les équipes, suivez les autorisations
+      parentales et la logistique, puis lancez le CTF. Sans tableur, et sans
+      listes qui se contredisent.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{% url 'hackathon_list' %}">Voir les hackathons</a>
+      {% if user.is_authenticated %}
+        <a class="btn btn--ghost" href="{% url 'dashboard' %}">Accéder à mon espace</a>
+      {% else %}
+        <a class="btn btn--ghost" href="{% url 'register' %}">Créer un compte étudiant</a>
+      {% endif %}
+    </div>
+    <p class="hero__note">
+      {{ nb_hackathons }} événement{{ nb_hackathons|pluralize }},
+      {{ nb_etudiants }} étudiant{{ nb_etudiants|pluralize }} et
+      {{ nb_equipes }} équipe{{ nb_equipes|pluralize }} déjà sur la plateforme.
+    </p>
+  </div>
+
+  {% if featured %}
+    <a class="pass" href="{% url 'hackathon_detail' featured.pk %}" aria-label="Voir {{ featured.titre }}">
+      <span class="pass__stub">
+        <span class="pass__day">{{ featured.date_debut|date:"d" }}</span>
+        <span class="pass__month">{{ featured.date_debut|date:"b" }}</span>
+      </span>
+      <span class="pass__body">
+        <span class="pass__label">Prochain événement</span>
+        <span class="pass__title">{{ featured.titre }}</span>
+        <span class="pass__meta">{{ featured.lieu }}</span>
+        <span class="pass__meta">{{ featured.nb_participants }} / {{ featured.capacite_max }} places prises</span>
+        <span class="pass__status status status--{{ featured.statut }}">{{ featured.get_statut_display }}</span>
+      </span>
+    </a>
+  {% endif %}
+</section>
+{% endwith %}
+
+<div class="section-head">
+  <div>
+    <h2>Prochains hackathons</h2>
+    <p>Inscriptions, programme, CTF et informations pratiques au même endroit.</p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'hackathon_list' %}">Voir tous les événements</a>
+</div>
+
+{% if hackathons %}
+  <div class="grid grid--3">
+    {% for hackathon in hackathons %}
+      {% include "includes/_hackathon_card.html" with hackathon=hackathon %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <div class="empty__icon">{% icon "rocket" %}</div>
+    <h3>Aucun événement publié pour le moment</h3>
+    <p class="muted">Les prochains hackathons apparaîtront ici dès leur publication.</p>
+  </div>
+{% endif %}
+
+<div class="section-head">
+  <div>
+    <h2>Pensé pour les étudiants et pour l'organisation</h2>
+    <p>Les mêmes données, deux points de vue : ce que chacun doit savoir, au bon moment.</p>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <div class="feature">
+    <div class="feature__head">
+      {% icon "graduation-cap" %}
+      <h3>Pour les étudiants</h3>
+    </div>
+    <p>Créez votre équipe en ligne, recevez une confirmation claire et ne ratez plus aucun événement.</p>
+    <ul class="checklist">
+      <li>{% icon "check" %} Inscription et gestion d'équipe centralisées</li>
+      <li>{% icon "check" %} Notification à chaque nouveau hackathon</li>
+      <li>{% icon "check" %} Programme, repas et CTF accessibles en un clic</li>
+      <li>{% icon "check" %} Autorisation parentale à télécharger si besoin</li>
+    </ul>
+  </div>
+  <div class="feature">
+    <div class="feature__head">
+      {% icon "wrench" %}
+      <h3>Pour l'organisation</h3>
+    </div>
+    <p>Suivez les inscriptions en temps réel, validez les équipes et pilotez la logistique sans tableur.</p>
+    <ul class="checklist">
+      <li>{% icon "check" %} Liste des participants toujours à jour</li>
+      <li>{% icon "check" %} Budget repas calculé automatiquement</li>
+      <li>{% icon "check" %} Appels, CTF et programme centralisés</li>
+      <li>{% icon "check" %} Autorisations parentales générées en PDF</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section-head">
+  <div>
+    <h2>Comment ça marche</h2>
+    <p>Trois étapes, de la découverte à la compétition.</p>
+  </div>
+</div>
+<ol class="steps">
+  <li class="step">
+    <span class="step__num" aria-hidden="true">01</span>
+    <h3>Je consulte</h3>
+    <p>Les événements et leur programme sont publiés sur une page officielle et notifiés automatiquement.</p>
+  </li>
+  <li class="step">
+    <span class="step__num" aria-hidden="true">02</span>
+    <h3>Je m'inscris</h3>
+    <p>Je crée mon équipe ou je la rejoins avec un code, et je reçois une validation de l'organisation.</p>
+  </li>
+  <li class="step">
+    <span class="step__num" aria-hidden="true">03</span>
+    <h3>Je participe</h3>
+    <p>Programme, repas, autorisation parentale et compétition CTF sont accessibles depuis mon espace.</p>
+  </li>
+</ol>
+{% endblock %}

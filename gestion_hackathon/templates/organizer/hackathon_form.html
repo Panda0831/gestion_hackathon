@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{% url 'organizer_dashboard' %}">Espace organisation</a>
+  {% if hackathon %} / <a href="{% url 'hackathon_manage' hackathon.pk %}">{{ hackathon.titre }}</a>{% endif %} / {{ titre }}
+</div>
+
+<div class="pagehead">
+  <div>
+    <h1>{{ titre }}</h1>
+    <p>Renseignez les informations de l'événement. Les étudiants seront notifiés s'il est publié.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include "includes/_form_fields.html" with form=form %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Enregistrer l'événement</button>
+      <a class="btn btn--ghost" href="{% if hackathon %}{% url 'hackathon_manage' hackathon.pk %}{% else %}{% url 'organizer_dashboard' %}{% endif %}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

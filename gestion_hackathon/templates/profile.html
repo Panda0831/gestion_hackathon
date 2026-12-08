@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Mon profil</h1>
+    <p>Compte {{ user_profile.get_role_display }}. Ces informations servent à l'organisation et aux autorisations parentales.</p>
+  </div>
+</div>
+
+<div class="card mw-820">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include "includes/_form_fields.html" with form=form %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Enregistrer</button>
+      <a class="btn btn--ghost" href="{% url 'dashboard' %}">Retour</a>
+    </div>
+  </form>
+</div>
+
+<div class="notice mt-3 mw-820">
+  <span class="notice__icon">{% icon "lock" %}</span>
+  <div>Votre NIE et votre âge permettent de déterminer si une autorisation parentale est nécessaire. Renseignez votre date de naissance auprès de l'organisation si besoin.</div>
+</div>
+{% endblock %}

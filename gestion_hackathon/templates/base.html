@@ -1,0 +1,91 @@
+{% load hackathon_icons %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ESMIA HackHub{% endblock %} — ESMIA Innovation</title>
+  <meta name="description" content="Plateforme de gestion des hackathons internes de l'ESMIA Innovation, parcours SIO.">
+  <link rel="preload" href="{% static 'fonts/fraunces-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/plex-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand__mark">Λ</span>
+        <span class="brand__text">
+          <strong>ESMIA HackHub</strong>
+          <small>Hackathons internes, parcours SIO</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="nav__link {% if request.path == '/' %}is-active{% endif %}" href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Accueil</a>
+        <a class="nav__link {% if '/hackathons/' in request.path and '/inscription/' not in request.path and '/mon-equipe/' not in request.path and '/ctf/' not in request.path %}is-active{% endif %}" href="{% url 'hackathon_list' %}" {% if '/hackathons/' in request.path and '/inscription/' not in request.path and '/mon-equipe/' not in request.path and '/ctf/' not in request.path %}aria-current="page"{% endif %}>Hackathons</a>
+        {% if user.is_authenticated %}
+          {% if user_profile and user_profile.is_organizer %}
+            <a class="nav__link {% if '/organisation/' in request.path %}is-active{% endif %}" href="{% url 'organizer_dashboard' %}" {% if '/organisation/' in request.path %}aria-current="page"{% endif %}>Organisation</a>
+          {% else %}
+            <a class="nav__link {% if '/tableau-de-bord/' in request.path %}is-active{% endif %}" href="{% url 'dashboard' %}" {% if '/tableau-de-bord/' in request.path %}aria-current="page"{% endif %}>Mon espace</a>
+          {% endif %}
+          <a class="nav__link nav__notif {% if '/notifications/' in request.path %}is-active{% endif %}" href="{% url 'notifications' %}" aria-label="Notifications" {% if '/notifications/' in request.path %}aria-current="page"{% endif %}>
+            Notifications
+            {% if unread_notifications_count %}<span class="nav__count">({{ unread_notifications_count }})</span>{% endif %}
+          </a>
+        {% endif %}
+      </nav>
+
+      <div class="topbar__actions">
+        {% if user.is_authenticated %}
+          <a class="userchip" href="{% url 'profile' %}" title="Mon profil">
+            <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+            <span class="userchip__name">{{ user.get_full_name|default:user.username }}</span>
+          </a>
+          <form action="{% url 'logout' %}" method="post" class="inline">
+            {% csrf_token %}
+            <button class="btn btn--ghost btn--sm" type="submit">Déconnexion</button>
+          </form>
+        {% else %}
+          <a class="btn btn--ghost btn--sm" href="{% url 'login' %}">Connexion</a>
+          <a class="btn btn--primary btn--sm" href="{% url 'register' %}">Créer un compte</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container flashstack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="flash flash--{{ message.tags|default:'info' }}">
+          <span class="flash__icon">{% if message.tags == 'success' %}{% icon "check" %}{% elif message.tags == 'error' %}{% icon "alert-circle" %}{% elif message.tags == 'warning' %}{% icon "alert-triangle" %}{% else %}{% icon "info" %}{% endif %}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="main" id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <strong>ESMIA HackHub</strong> — Prototype L3 SIO, ESMIA Innovation
+      </div>
+      <div class="footer__meta">
+        Données de démonstration, {% now "Y" %}
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="muted">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+    {% for error in field.errors %}<span class="errors">{{ error }}</span>{% endfor %}
+  </div>
+{% endfor %}
+{% for error in form.non_field_errors %}<span class="errors">{{ error }}</span>{% endfor %}

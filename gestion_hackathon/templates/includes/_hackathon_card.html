@@ -1,0 +1,30 @@
+{% load hackathon_icons %}
+<article class="hcard">
+  <div class="hcard__body">
+    <div class="hcard__top">
+      <span class="status status--{{ hackathon.statut }}">{{ hackathon.get_statut_display }}</span>
+    </div>
+    <h3 class="mt-1"><a href="{% url 'hackathon_detail' hackathon.pk %}">{{ hackathon.titre }}</a></h3>
+    <div class="hcard__theme">{{ hackathon.theme }}</div>
+    <p class="hcard__desc">{{ hackathon.description|truncatewords:22 }}</p>
+
+    <div class="hcard__meta">
+      <span>{% icon "calendar" %} {{ hackathon.date_debut|date:"d b Y, H:i" }}</span>
+      <span>{% icon "map-pin" %} {{ hackathon.lieu }}</span>
+      {% if hackathon.ctf_actif %}<span>{% icon "flag" %} CTF</span>{% endif %}
+    </div>
+
+    <div>
+      <div class="progress"><div class="progress__bar" style="width: {{ hackathon.taux_remplissage }}%"></div></div>
+      <div class="progress__label">
+        {{ hackathon.nb_participants }} / {{ hackathon.capacite_max }} participants,
+        {{ hackathon.nb_equipes }} équipe{{ hackathon.nb_equipes|pluralize }}
+      </div>
+    </div>
+
+    <div class="hcard__foot mt-2">
+      <small>Limite : {{ hackathon.date_limite_inscription|date:"d b Y, H:i" }}</small>
+      <a class="btn btn--subtle btn--sm" href="{% url 'hackathon_detail' hackathon.pk %}">Voir l'événement</a>
+    </div>
+  </div>
+</article>

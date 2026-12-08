@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <h1>Connexion</h1>
+  <p class="auth__sub">Accédez à votre espace étudiant ou organisateur.</p>
+
+  {% if form.non_field_errors %}
+    <div class="notice notice--amber mb-2"><span class="notice__icon">{% icon "alert-triangle" %}</span><div>{{ form.non_field_errors.0 }}</div></div>
+  {% endif %}
+
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Nom d'utilisateur</label>
+      {{ form.username }}
+      {% for error in form.username.errors %}<span class="errors">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+      {{ form.password }}
+      {% for error in form.password.errors %}<span class="errors">{{ error }}</span>{% endfor %}
+    </div>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+  </form>
+
+  {% if demo_users %}
+    <div class="demo">
+      <h4>Mode démonstration — accès en un clic</h4>
+      <div class="demo__grid">
+        {% for profile in demo_users %}
+          <a class="demo__link" href="{% url 'demo_login' profile.user.username %}">
+            <span class="avatar">{{ profile.user.first_name|default:profile.user.username|slice:":1"|upper }}</span>
+            <span>{{ profile.user.get_full_name|default:profile.user.username }}</span>
+            <span class="demo__role">{{ profile.get_role_display }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <p class="help mt-1 mb-0">Comptes de test générés par <code>seed_demo</code>. Mot de passe : <code>esmia2026</code>.</p>
+    </div>
+  {% endif %}
+
+  <div class="auth__foot">
+    Pas encore de compte ? <a href="{% url 'register' %}">Créer un compte étudiant</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Mon équipe — {{ hackathon.titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{% url 'hackathon_list' %}">Hackathons</a> /
+  <a href="{% url 'hackathon_detail' hackathon.pk %}">{{ hackathon.titre }}</a> / Mon équipe
+</div>
+
+<div class="pagehead">
+  <div>
+    <h1>{{ equipe.nom }}</h1>
+    <p>{{ hackathon.titre }}, {{ equipe.membres.count }} / {{ hackathon.taille_equipe_max }} membres</p>
+  </div>
+  <div class="row">
+    <span class="status status--{{ equipe.statut_inscription }}">{{ equipe.get_statut_inscription_display }}</span>
+    {% if hackathon.ctf_actif %}<a class="btn btn--subtle btn--sm" href="{% url 'ctf' hackathon.pk %}">Arène CTF</a>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'hackathon_detail' hackathon.pk %}">L'événement</a>
+  </div>
+</div>
+
+{% if equipe.statut_inscription == "refusee" and equipe.commentaire_organisateur %}
+  <div class="notice notice--amber mb-2">
+    <span class="notice__icon">{% icon "alert-triangle" %}</span>
+    <div><strong>Inscription à corriger.</strong> {{ equipe.commentaire_organisateur }}</div>
+  </div>
+{% endif %}
+
+{% if missing_members > 0 %}
+  <div class="notice notice--amber mb-2">
+    <span class="notice__icon">{% icon "users" %}</span>
+    <div>
+      Il manque {{ missing_members }} membre{{ missing_members|pluralize }}
+      pour atteindre la taille minimale de {{ hackathon.taille_equipe_min }}.
+      {% if is_chef %}Ajoutez des coéquipiers ci-dessous ou partagez le code d'invitation.{% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="grid grid--sidebar">
+  <div class="stack">
+    <section class="card">
+      <div class="card__title"><span class="icon">{% icon "users" %}</span><h2>Membres de l'équipe</h2></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Nom et prénoms</th><th>NIE</th><th>Rôle</th><th>Autorisation</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for membre in membres %}
+              <tr>
+                <td>
+                  <strong>{{ membre.etudiant.full_name }}</strong>
+                </td>
+                <td class="num">{{ membre.etudiant.nie|default:"—" }}</td>
+                <td>{{ membre.role_equipe }}</td>
+                <td>
+                  {% if membre.autorisation_statut == "non_requise" %}
+                    <span class="muted">—</span>
+                  {% else %}
+                    <span class="status {% if membre.autorisation_statut == 'signee_recue' %}status--validee{% else %}status--en_attente{% endif %}">
+                      {{ membre.get_autorisation_statut_display }}
+                    </span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if membre.autorisation_statut != "non_requise" %}
+                    {% if membre.etudiant_id == user_profile.id or is_chef %}
+                      <a class="btn btn--ghost btn--sm" href="{% url 'authorization_pdf' membre.id %}" target="_blank">PDF</a>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if is_chef %}
+      <section class="card">
+        <div class="card__title"><span class="icon icon--teal">{% icon "plus" %}</span><h2>Ajouter un coéquipier</h2></div>
+        <p class="muted">Recherchez un étudiant déjà inscrit sur la plateforme par son NIE ou son nom d'utilisateur.</p>
+        <form method="post" class="mt-2" data-confirm="Ajouter ce membre à l'équipe ?">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_member">
+          <div class="form-grid">
+            {% include "includes/_form_fields.html" with form=add_form %}
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--teal" type="submit">Ajouter le membre</button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <section class="card card--soft">
+      <div class="card__title"><span class="icon">{% icon "key" %}</span><h3>Code d'invitation</h3></div>
+      <p class="muted">Partagez ce code avec vos coéquipiers pour qu'ils rejoignent l'équipe.</p>
+      <div class="team-code">{{ equipe.code_invitation }}</div>
+    </section>
+
+    <section class="card">
+      <h3>Récapitulatif</h3>
+      <dl class="kv mt-2">
+        <div class="kv__row"><dt>Projet</dt><dd>{{ equipe.projet_titre|default:"—" }}</dd></div>
+        <div class="kv__row"><dt>Inscription</dt><dd>{{ equipe.date_inscription|date:"d b Y" }}</dd></div>
+        <div class="kv__row"><dt>Statut</dt><dd>{{ equipe.get_statut_inscription_display }}</dd></div>
+        <div class="kv__row"><dt>Événement</dt><dd>{{ hackathon.date_debut|date:"d b Y" }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h3>Mon autorisation</h3>
+      <p class="muted mb-2">Si l'un des membres est mineur, l'autorisation parentale pré-remplie est téléchargeable en PDF.</p>
+      {% for membre in membres %}
+        {% if membre.etudiant_id == user_profile.id %}
+          {% if membre.autorisation_statut != "non_requise" %}
+            <a class="btn btn--primary btn--block" href="{% url 'authorization_pdf' membre.id %}" target="_blank">Télécharger mon autorisation</a>
+          {% else %}
+            <p class="muted mb-0">Aucune autorisation parentale n'est requise pour votre profil.</p>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

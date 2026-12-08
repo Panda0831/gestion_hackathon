@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}CTF — {{ hackathon.titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{% url 'hackathon_list' %}">Hackathons</a> /
+  <a href="{% url 'hackathon_detail' hackathon.pk %}">{{ hackathon.titre }}</a> / CTF
+</div>
+
+<div class="pagehead">
+  <div>
+    <h1>Capture The Flag</h1>
+    <p>
+      Résolvez les épreuves et soumettez les flags pour faire grimper votre équipe.
+      {% if participation %}Vous jouez avec <strong>{{ participation.equipe.nom }}</strong>.{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if not participation %}
+  <div class="notice notice--amber mb-2">
+    <span class="notice__icon">{% icon "alert-triangle" %}</span>
+    <div>Vous devez être inscrit(e) à cet événement pour soumettre des flags. <a href="{% url 'inscription' hackathon.pk %}">S'inscrire</a></div>
+  </div>
+{% endif %}
+
+<div class="grid grid--sidebar">
+  <div class="stack">
+    {% for epreuve in epreuves %}
+      <section class="card challenge {% if epreuve.id in solved_ids %}is-solved{% endif %}">
+        <div class="challenge__points">
+          {{ epreuve.points }}
+          <small>points</small>
+        </div>
+        <div class="challenge__body">
+          <div class="spread challenge__head">
+            <h3 class="mb-0">{{ epreuve.titre }}</h3>
+            {% if epreuve.id in solved_ids %}<span class="status status--validee">Résolue</span>{% endif %}
+          </div>
+          <p class="challenge__meta">{{ epreuve.categorie }}, {{ epreuve.difficulte }}</p>
+          <p class="muted mt-1">{{ epreuve.enonce|linebreaksbr }}</p>
+
+          {% if epreuve.indice %}
+            <details class="mb-1">
+              <summary class="muted hint-toggle">Afficher un indice</summary>
+              <p class="muted mt-1 text-sm">{{ epreuve.indice }}</p>
+            </details>
+          {% endif %}
+
+          {% if participation and epreuve.id not in solved_ids %}
+            <form method="post" action="{% url 'submit_flag' hackathon.pk epreuve.id %}" class="flagform">
+              {% csrf_token %}
+              <input type="text" name="flag" placeholder="ESMIA{...}" autocomplete="off" required>
+              <button class="btn btn--primary btn--sm" type="submit">Soumettre</button>
+            </form>
+          {% elif epreuve.id in solved_ids %}
+            <div class="notice notice--teal"><span class="notice__icon">{% icon "check" %}</span><div>Flag validé par votre équipe. Bien joué !</div></div>
+          {% endif %}
+        </div>
+      </section>
+    {% empty %}
+      <div class="card empty">
+        <div class="empty__icon">{% icon "flag" %}</div>
+        <h3>Aucune épreuve publiée</h3>
+        <p>L'organisation n'a pas encore ajouté de challenges.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card__title"><span class="icon icon--amber">{% icon "trophy" %}</span><h3>Classement</h3></div>
+      <ol class="scoreboard">
+        {% for equipe in scoreboard %}
+          <li {% if participation and equipe.id == participation.equipe_id %}class="is-current"{% endif %}>
+            <span class="scoreboard__name">{{ equipe.nom }}{% if participation and equipe.id == participation.equipe_id %} <small>(vous)</small>{% endif %}</span>
+            <span class="scoreboard__pts">{{ equipe.points }} pts</span>
+          </li>
+        {% empty %}
+          <li><span class="muted">Aucune équipe classée.</span></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="card card--soft">
+      <h3>Règles du CTF</h3>
+      <ul class="muted rules-list">
+        <li>Un flag valide rapporte les points de l'épreuve à toute l'équipe.</li>
+        <li>Une épreuve ne peut être validée qu'une seule fois par équipe.</li>
+        <li>Le classement est mis à jour automatiquement.</li>
+        <li>Toute tentative de triche entraîne la disqualification.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

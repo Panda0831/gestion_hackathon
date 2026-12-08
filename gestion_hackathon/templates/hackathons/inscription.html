@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Inscription — {{ hackathon.titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{% url 'hackathon_list' %}">Hackathons</a> /
+  <a href="{% url 'hackathon_detail' hackathon.pk %}">{{ hackathon.titre }}</a> / Inscription
+</div>
+
+<div class="pagehead">
+  <div>
+    <h1>Rejoindre le hackathon</h1>
+    <p>{{ hackathon.titre }}, {{ hackathon.theme }}</p>
+  </div>
+  <span class="status status--{{ hackathon.statut }}">{{ hackathon.get_statut_display }}</span>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__title"><span class="icon">{% icon "plus" %}</span><h2>Créer une équipe</h2></div>
+    <p class="muted">Vous devenez chef d'équipe et recevez un code à partager avec vos coéquipiers.</p>
+    <form method="post" class="mt-2">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <div class="form-grid">
+        {% include "includes/_form_fields.html" with form=create_form %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Créer mon équipe</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card__title"><span class="icon icon--teal">{% icon "link" %}</span><h2>Rejoindre une équipe</h2></div>
+    <p class="muted">Votre chef d'équipe vous a communiqué un code d'invitation (ex. ESMIA-1234).</p>
+    <form method="post" class="mt-2">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="join">
+      <div class="form-grid">
+        {% include "includes/_form_fields.html" with form=join_form %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--teal" type="submit">Rejoindre l'équipe</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="notice mt-3">
+  <span class="notice__icon">{% icon "info" %}</span>
+  <div>
+    Une équipe compte entre {{ hackathon.taille_equipe_min }} et {{ hackathon.taille_equipe_max }} membres.
+    Votre inscription sera examinée par l'organisation, qui vous notifiera sa validation.
+  </div>
+</div>
+{% endblock %}

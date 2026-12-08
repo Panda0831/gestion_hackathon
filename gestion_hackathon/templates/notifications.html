@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Notifications</h1>
+    <p>{{ unread_notifications_count }} message{{ unread_notifications_count|pluralize }} non lu{{ unread_notifications_count|pluralize }}.</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn--ghost btn--sm" type="submit">Tout marquer comme lu</button>
+  </form>
+</div>
+
+<div class="stack mw-900">
+  {% for n in notifications %}
+    <article class="notif {% if not n.lue %}is-unread{% endif %}">
+      <span class="icon {% if n.type_notif == 'autorisation' %}icon--amber{% elif n.type_notif == 'ctf' %}icon--danger{% else %}icon--teal{% endif %}">
+        {% if n.type_notif == 'nouvel_evenement' %}{% icon "sparkles" %}{% elif n.type_notif == 'inscription' %}{% icon "layers" %}{% elif n.type_notif == 'ctf' %}{% icon "flag" %}{% elif n.type_notif == 'repas' %}{% icon "utensils" %}{% elif n.type_notif == 'autorisation' %}{% icon "file-text" %}{% else %}{% icon "info" %}{% endif %}
+      </span>
+      <div class="notif__body">
+        <h3>{{ n.titre }}</h3>
+        <p>{{ n.message }}</p>
+        <div class="notif__meta">
+          {{ n.created_at|date:"d b Y, H:i" }}{% if n.hackathon %}, {{ n.hackathon.titre }}{% endif %}{% if not n.lue %}, <strong>non lu</strong>{% endif %}
+        </div>
+      </div>
+      <div class="row">
+        {% if n.lien %}<a class="btn btn--subtle btn--sm" href="{{ n.lien }}">Ouvrir</a>{% endif %}
+        {% if not n.lue %}
+          <form method="post" action="{% url 'notification_read' n.pk %}">
+            {% csrf_token %}
+            <button class="btn btn--ghost btn--sm" type="submit">Marquer lu</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="card empty">
+      <div class="empty__icon">{% icon "inbox" %}</div>
+      <h3>Aucune notification</h3>
+      <p>Vous serez prévenu(e) dès qu'un nouvel événement sera publié.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

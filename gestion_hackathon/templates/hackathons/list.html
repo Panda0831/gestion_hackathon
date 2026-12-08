@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Hackathons{% endblock %}
+
+{% block content %}
+<div class="pagehead">
+  <div>
+    <div class="breadcrumb"><a href="{% url 'home' %}">Accueil</a> / Hackathons</div>
+    <h1>Les hackathons internes</h1>
+    <p>Tous les événements de l'ESMIA Innovation, du plus récent au plus ancien.</p>
+  </div>
+  {% if user_profile and user_profile.is_organizer %}
+    <a class="btn btn--primary" href="{% url 'hackathon_create' %}">Nouvel événement</a>
+  {% endif %}
+</div>
+
+<div class="tabs">
+  <a class="tab {% if not statut_actif %}is-active{% endif %}" href="{% url 'hackathon_list' %}">Tous</a>
+  <a class="tab {% if statut_actif == 'ouvert' %}is-active{% endif %}" href="?statut=ouvert">Inscriptions ouvertes</a>
+  <a class="tab {% if statut_actif == 'en_cours' %}is-active{% endif %}" href="?statut=en_cours">En cours</a>
+  <a class="tab {% if statut_actif == 'termine' %}is-active{% endif %}" href="?statut=termine">Terminés</a>
+</div>
+
+{% if hackathons %}
+  <div class="grid grid--3">
+    {% for hackathon in hackathons %}
+      {% include "includes/_hackathon_card.html" with hackathon=hackathon %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <div class="empty__icon">{% icon "search" %}</div>
+    <h3>Aucun événement dans cette catégorie</h3>
+    <p class="muted">Essayez un autre filtre ou revenez plus tard.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}{{ hackathon.titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'hackathon_list' %}">Hackathons</a> / {{ hackathon.titre }}</div>
+
+<section class="detail-hero">
+  <span class="status status--{{ hackathon.statut }} status--on-dark">{{ hackathon.get_statut_display }}</span>
+  <h1>{{ hackathon.titre }}</h1>
+  <p>{{ hackathon.theme }}</p>
+  <div class="meta">
+    <span>{% icon "calendar" %} Du {{ hackathon.date_debut|date:"d b Y, H:i" }} au {{ hackathon.date_fin|date:"d b Y, H:i" }}</span>
+    <span>{% icon "map-pin" %} {{ hackathon.lieu }}</span>
+    <span>{% icon "users" %} {{ hackathon.nb_participants }} / {{ hackathon.capacite_max }} places</span>
+    <span>{% icon "layers" %} {{ hackathon.nb_equipes }} équipe{{ hackathon.nb_equipes|pluralize }} ({{ hackathon.taille_equipe_min }}–{{ hackathon.taille_equipe_max }} membres)</span>
+  </div>
+</section>
+
+<div class="grid grid--sidebar">
+  <div class="stack">
+    <section class="card">
+      <h2>Présentation</h2>
+      <p>{{ hackathon.description|linebreaks }}</p>
+      {% if hackathon.infos_pratiques %}
+        <div class="notice notice--teal mt-2">
+          <span class="notice__icon">{% icon "lightbulb" %}</span>
+          <div><strong>Infos pratiques.</strong> {{ hackathon.infos_pratiques }}</div>
+        </div>
+      {% endif %}
+    </section>
+
+    {% if programme %}
+      <section class="card">
+        <div class="card__title"><span class="icon">{% icon "calendar-days" %}</span><h2>Programme</h2></div>
+        <ul class="timeline">
+          {% for item in programme %}
+            <li>
+              <div class="timeline__time">{{ item.jour }}, {{ item.heure_debut }}{% if item.heure_fin %} – {{ item.heure_fin }}{% endif %}</div>
+              <div class="timeline__title">{{ item.titre }}{% if item.lieu %}, <span class="muted">{{ item.lieu }}</span>{% endif %}</div>
+              {% if item.description %}<p class="timeline__desc">{{ item.description }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if hackathon.ctf_actif %}
+      <section class="card">
+        <div class="card__title"><span class="icon icon--amber">{% icon "flag" %}</span><h2>Compétition CTF</h2></div>
+        {% if epreuves %}
+          <div class="list">
+            {% for epreuve in epreuves %}
+              <div class="list-item">
+                <div>
+                  <h4>{{ epreuve.titre }}</h4>
+                  <p>{{ epreuve.categorie }}, {{ epreuve.difficulte }}</p>
+                </div>
+                <span class="points">{{ epreuve.points }} pts</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted mb-0">Les épreuves seront publiées prochainement.</p>
+        {% endif %}
+        {% if participation %}
+          <a class="btn btn--primary btn--sm mt-2" href="{% url 'ctf' hackathon.pk %}">Ouvrir l'arène CTF</a>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if scoreboard %}
+      <section class="card">
+        <div class="card__title"><span class="icon">{% icon "trophy" %}</span><h2>Classement CTF</h2></div>
+        <ol class="scoreboard">
+          {% for equipe in scoreboard %}
+            <li>
+              <span class="scoreboard__name">{{ equipe.nom }}</span>
+              <span class="scoreboard__pts">{{ equipe.points }} pts</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if repas %}
+      <section class="card">
+        <div class="card__title"><span class="icon icon--teal">{% icon "utensils" %}</span><h2>Restauration</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Repas</th><th>Date</th><th>Menu</th></tr></thead>
+            <tbody>
+              {% for r in repas %}
+                <tr>
+                  <td>{{ r.titre }}</td>
+                  <td class="num">{{ r.date_heure|date:"d b, H:i" }}</td>
+                  <td class="muted">{{ r.menu_details|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if hackathon.regles or hackathon.criteres_evaluation %}
+      <section class="card">
+        <h2>Règles & critères</h2>
+        {% if hackathon.regles %}<h3 class="mt-2">Règlement</h3><p>{{ hackathon.regles|linebreaks }}</p>{% endif %}
+        {% if hackathon.criteres_evaluation %}<h3 class="mt-2">Critères d'évaluation</h3><p>{{ hackathon.criteres_evaluation|linebreaks }}</p>{% endif %}
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <section class="card card--soft">
+      <div class="card__title"><span class="icon">{% icon "pencil" %}</span><h3>Inscription</h3></div>
+
+      {% if participation %}
+        <div class="notice notice--teal mb-2"><span class="notice__icon">{% icon "check" %}</span><div>Vous participez avec l'équipe <strong>{{ participation.equipe.nom }}</strong>.</div></div>
+        <a class="btn btn--primary btn--block" href="{% url 'my_team' hackathon.pk %}">Voir mon équipe</a>
+      {% elif user.is_authenticated %}
+        {% if user_profile.is_organizer %}
+          <p class="muted">Vous êtes connecté(e) comme organisateur.</p>
+          <a class="btn btn--ghost btn--block" href="{% url 'hackathon_manage' hackathon.pk %}">Gérer l'événement</a>
+        {% elif inscriptions_ouvertes %}
+          <p class="muted">Créez votre équipe ou rejoignez-en une avec un code.</p>
+          <a class="btn btn--primary btn--block" href="{% url 'inscription' hackathon.pk %}">S'inscrire au hackathon</a>
+        {% else %}
+          <div class="notice notice--amber"><span class="notice__icon">{% icon "alert-triangle" %}</span><div>Les inscriptions sont fermées.</div></div>
+        {% endif %}
+      {% else %}
+        <p class="muted">Connectez-vous pour vous inscrire et suivre votre équipe.</p>
+        <a class="btn btn--primary btn--block" href="{% url 'login' %}?next={% url 'inscription' hackathon.pk %}">Se connecter pour s'inscrire</a>
+        <a class="btn btn--ghost btn--block mt-1" href="{% url 'register' %}">Créer un compte</a>
+      {% endif %}
+
+      <hr class="divider">
+      <div class="progress"><div class="progress__bar" style="width: {{ hackathon.taux_remplissage }}%"></div></div>
+      <div class="progress__label">{{ hackathon.places_restantes }} place{{ hackathon.places_restantes|pluralize }} restante{{ hackathon.places_restantes|pluralize }}, limite {{ hackathon.date_limite_inscription|date:"d b Y, H:i" }}</div>
+    </section>
+
+    <section class="card">
+      <h3>Bon à savoir</h3>
+      <dl class="kv mt-2">
+        <div class="kv__row"><dt>Équipes</dt><dd>{{ hackathon.taille_equipe_min }} à {{ hackathon.taille_equipe_max }} membres</dd></div>
+        <div class="kv__row"><dt>CTF</dt><dd>{% if hackathon.ctf_actif %}Oui{% else %}Non{% endif %}</dd></div>
+        <div class="kv__row"><dt>Autorisation parentale</dt><dd>{% if hackathon.autorisation_parentale_requise %}Requise pour les mineurs{% else %}Non requise{% endif %}</dd></div>
+        <div class="kv__row"><dt>Places</dt><dd>{{ hackathon.places_restantes }} / {{ hackathon.capacite_max }}</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}

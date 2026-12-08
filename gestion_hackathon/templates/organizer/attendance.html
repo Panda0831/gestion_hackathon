@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Appel — {{ session.titre }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{% url 'organizer_dashboard' %}">Espace organisation</a> /
+  <a href="{% url 'hackathon_manage' hackathon.pk %}">{{ hackathon.titre }}</a> / Appel
+</div>
+
+<div class="pagehead">
+  <div>
+    <h1>{{ session.titre }}</h1>
+    <p>{{ session.date_heure|date:"d b Y, H:i" }}, {{ presences|length }} participant(s)</p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'hackathon_manage' hackathon.pk %}#appels">Retour</a>
+</div>
+
+<div class="grid grid--4 mb-2">
+  <div class="stat stat--brand"><div class="stat__label">Présents</div><div class="stat__value">{{ session.nb_presents }}</div></div>
+  <div class="stat"><div class="stat__label">Absents</div><div class="stat__value">{{ session.nb_absents }}</div></div>
+  <div class="stat"><div class="stat__label">En retard</div><div class="stat__value">{{ session.nb_retards }}</div></div>
+  <div class="stat"><div class="stat__label">Total</div><div class="stat__value">{{ presences|length }}</div></div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="card">
+    {% if presences %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Participant</th><th>Équipe</th><th>Statut</th><th>Remarque</th></tr>
+          </thead>
+          <tbody>
+            {% for p in presences %}
+              <tr>
+                <td>
+                  <strong>{{ p.participant.etudiant.full_name }}</strong><br>
+                  <small>{{ p.participant.role_equipe }}{% if p.participant.etudiant.est_mineur %}, mineur(e){% endif %}</small>
+                </td>
+                <td>{{ p.participant.equipe.nom }}</td>
+                <td>
+                  <select name="statut_{{ p.id }}" class="select-compact">
+                    <option value="present" {% if p.statut == "present" %}selected{% endif %}>Présent(e)</option>
+                    <option value="retard" {% if p.statut == "retard" %}selected{% endif %}>En retard</option>
+                    <option value="absent" {% if p.statut == "absent" %}selected{% endif %}>Absent(e)</option>
+                  </select>
+                </td>
+                <td><input type="text" name="remarque_{{ p.id }}" value="{{ p.remarque }}" placeholder="Optionnel" class="input-wide"></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Enregistrer l'appel</button>
+        <a class="btn btn--ghost" href="{% url 'hackathon_manage' hackathon.pk %}#appels">Annuler</a>
+      </div>
+    {% else %}
+      <p class="muted mb-0">Aucun participant inscrit : la feuille d'appel est vide.</p>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load hackathon_icons %}
+
+{% block title %}Mon espace{% endblock %}
+
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Bonjour {{ user.first_name|default:user.username }}</h1>
+    <p>Vos équipes, vos événements et les informations à ne pas manquer.</p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'hackathon_list' %}">Explorer les hackathons</a>
+</div>
+
+<div class="grid grid--3 mb-2">
+  <div class="stat stat--brand">
+    <div class="stat__label">Événements suivis</div>
+    <div class="stat__value">{{ participations|length }}</div>
+    <div class="stat__hint">hackathons auxquels vous participez</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Autorisations à traiter</div>
+    <div class="stat__value">{{ auth_pending|length }}</div>
+    <div class="stat__hint">documents parentaux à télécharger</div>
+  </div>
+  <div class="stat">
+    <div class="stat__label">Notifications</div>
+    <div class="stat__value">{{ unread_notifications_count }}</div>
+    <div class="stat__hint">messages non lus</div>
+  </div>
+</div>
+
+<div class="grid grid--sidebar">
+  <div class="stack">
+    <section class="card">
+      <div class="card__title"><span class="icon">{% icon "layers" %}</span><h2>Mes participations</h2></div>
+
+      {% if participations %}
+        <div class="list">
+          {% for p in participations %}
+            <div class="list-item list-item--top">
+              <div>
+                <h4><a href="{% url 'hackathon_detail' p.hackathon.pk %}">{{ p.hackathon.titre }}</a></h4>
+                <p>
+                  Équipe <strong>{{ p.equipe.nom }}</strong>, rôle : {{ p.role_equipe }},
+                  {{ p.hackathon.date_debut|date:"d b Y" }}
+                </p>
+                <div class="row mt-1">
+                  <span class="status status--{{ p.equipe.statut_inscription }}">{{ p.equipe.get_statut_inscription_display }}</span>
+                  {% if p.autorisation_statut == "a_telecharger" or p.autorisation_statut == "generee" %}
+                    <span class="subnote">Autorisation à signer</span>
+                  {% elif p.autorisation_statut == "signee_recue" %}
+                    <span class="subnote">Autorisation reçue</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="row">
+                {% if p.autorisation_statut != "non_requise" %}
+                  <a class="btn btn--ghost btn--sm" href="{% url 'authorization_pdf' p.id %}" target="_blank">Autorisation PDF</a>
+                {% endif %}
+                {% if p.hackathon.ctf_actif %}
+                  <a class="btn btn--subtle btn--sm" href="{% url 'ctf' p.hackathon.pk %}">CTF</a>
+                {% endif %}
+                <a class="btn btn--primary btn--sm" href="{% url 'my_team' p.hackathon.pk %}">Mon équipe</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty__icon">{% icon "target" %}</div>
+          <h3>Vous n'êtes inscrit(e) à aucun événement</h3>
+          <p>Découvrez les hackathons ouverts et rejoignez une équipe.</p>
+          <a class="btn btn--primary" href="{% url 'hackathon_list' %}">Voir les hackathons</a>
+        </div>
+      {% endif %}
+    </section>
+
+    {% if auth_pending %}
+      <section class="card">
+        <div class="card__title"><span class="icon icon--amber">{% icon "file-text" %}</span><h2>Autorisations parentales</h2></div>
+        <p class="muted">Vous êtes mineur(e) : téléchargez le document, faites-le signer puis remettez-le à l'organisation.</p>
+        <div class="list">
+          {% for p in auth_pending %}
+            <div class="list-item">
+              <div>
+                <h4>{{ p.hackathon.titre }}</h4>
+                <p>{{ p.get_autorisation_statut_display }}</p>
+              </div>
+              <a class="btn btn--ghost btn--sm" href="{% url 'authorization_pdf' p.id %}" target="_blank">Télécharger le PDF</a>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if suggestions %}
+      <section class="card">
+        <div class="card__title"><span class="icon icon--teal">{% icon "sparkles" %}</span><h2>Suggestions pour vous</h2></div>
+        <div class="list">
+          {% for h in suggestions %}
+            <div class="list-item">
+              <div>
+                <h4><a href="{% url 'hackathon_detail' h.pk %}">{{ h.titre }}</a></h4>
+                <p>{{ h.date_debut|date:"d b Y" }}, {{ h.lieu }}, {{ h.places_restantes }} place{{ h.places_restantes|pluralize }}</p>
+              </div>
+              <a class="btn btn--subtle btn--sm" href="{% url 'hackathon_detail' h.pk %}">Détails</a>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="spread mb-2">
+        <h3 class="mb-0">Notifications</h3>
+        <a class="btn btn--ghost btn--sm" href="{% url 'notifications' %}">Tout voir</a>
+      </div>
+      {% if recent_notifications %}
+        <div class="stack stack--sm">
+          {% for n in recent_notifications %}
+            <div class="notif notif--compact {% if not n.lue %}is-unread{% endif %}">
+              <div class="notif__body">
+                <h3>{{ n.titre }}</h3>
+                <p>{{ n.message|truncatewords:14 }}</p>
+                <div class="notif__meta">{{ n.created_at|date:"d b Y, H:i" }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted mb-0">Aucune notification pour le moment.</p>
+      {% endif %}
+    </section>
+
+    <section class="card card--soft">
+      <h3>Votre profil</h3>
+      <dl class="kv mt-2">
+        <div class="kv__row"><dt>NIE</dt><dd>{{ user_profile.nie|default:"—" }}</dd></div>
+        <div class="kv__row"><dt>Parcours</dt><dd>{{ user_profile.parcours }}, {{ user_profile.get_niveau_display }}</dd></div>
+        <div class="kv__row"><dt>Régime</dt><dd>{{ user_profile.regime_alimentaire }}</dd></div>
+      </dl>
+      <a class="btn btn--ghost btn--block mt-2" href="{% url 'profile' %}">Modifier mon profil</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}
