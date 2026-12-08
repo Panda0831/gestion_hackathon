@@ -2,14 +2,31 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 .venv/
 venv/
+env/
 
 # Django
 db.sqlite3
+*.sqlite3
 *.log
 staticfiles/
 media/
+local_settings.py
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Caches / tests
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Outils / éditeurs
 .idea/
